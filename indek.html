@@ -1,0 +1,1008 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistem Ulangan Online</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Poppins', sans-serif; }
+    
+    .gradient-bg {
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    }
+    
+    .card-glass {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(20px);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      transition: all 0.3s ease;
+    }
+    
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 40px rgba(102, 126, 234, 0.4);
+    }
+    
+    .btn-admin {
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    }
+    
+    .btn-admin:hover {
+      box-shadow: 0 10px 40px rgba(245, 87, 108, 0.4);
+    }
+    
+    .question-card {
+      background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
+      border-left: 4px solid #667eea;
+    }
+    
+    .option-btn {
+      transition: all 0.2s ease;
+      border: 2px solid #e2e8f0;
+    }
+    
+    .option-btn:hover {
+      border-color: #667eea;
+      background: #f8faff;
+    }
+    
+    .option-btn.selected {
+      border-color: #667eea;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+    
+    .progress-bar {
+      background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .floating-shapes {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      z-index: 0;
+    }
+    
+    .shape {
+      position: absolute;
+      border-radius: 50%;
+      opacity: 0.1;
+      animation: float 20s infinite ease-in-out;
+    }
+    
+    .shape:nth-child(1) {
+      width: 300px;
+      height: 300px;
+      background: #667eea;
+      top: -100px;
+      left: -100px;
+      animation-delay: 0s;
+    }
+    
+    .shape:nth-child(2) {
+      width: 200px;
+      height: 200px;
+      background: #f5576c;
+      bottom: -50px;
+      right: -50px;
+      animation-delay: -5s;
+    }
+    
+    .shape:nth-child(3) {
+      width: 150px;
+      height: 150px;
+      background: #43e97b;
+      top: 50%;
+      right: 10%;
+      animation-delay: -10s;
+    }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-30px) rotate(180deg); }
+    }
+    
+    .result-card {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .admin-table th {
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    }
+    
+    .status-badge {
+      font-size: 0.75rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+    }
+    
+    .status-completed {
+      background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+      color: #065f46;
+    }
+    
+    .status-ongoing {
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      color: white;
+    }
+    
+    .status-exited {
+      background: linear-gradient(135deg, #ff6b6b 0%, #ee5a5a 100%);
+      color: white;
+    }
+    
+    .timer-box {
+      background: linear-gradient(135deg, #ff6b6b 0%, #ee5a5a 100%);
+    }
+    
+    .toast {
+      animation: slideIn 0.3s ease-out;
+    }
+    
+    @keyframes slideIn {
+      from { transform: translateY(-100%); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    
+    .pulse-animation {
+      animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+ </head>
+ <body class="h-full gradient-bg overflow-auto">
+  <div class="floating-shapes">
+   <div class="shape"></div>
+   <div class="shape"></div>
+   <div class="shape"></div>
+  </div><!-- Toast Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50"></div><!-- Login Page -->
+  <div id="login-page" class="min-h-full flex items-center justify-center p-4 relative z-10">
+   <div class="card-glass rounded-3xl p-8 md:p-12 w-full max-w-md">
+    <div class="text-center mb-8">
+     <div class="w-20 h-20 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg">
+      <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+      </svg>
+     </div>
+     <h1 id="exam-title" class="text-2xl md:text-3xl font-bold text-gray-800">Ulangan Harian</h1>
+     <p id="subject-name" class="text-gray-500 mt-2">Matematika Dasar</p>
+    </div>
+    <form id="login-form" class="space-y-5">
+     <div><label class="block text-sm font-medium text-gray-700 mb-2">Nama Lengkap</label> <input type="text" id="student-name" required class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 transition-all outline-none" placeholder="Masukkan nama lengkap">
+     </div>
+     <div><label class="block text-sm font-medium text-gray-700 mb-2">NIS / Nomor Induk Siswa</label> <input type="text" id="student-id" required class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 transition-all outline-none" placeholder="Masukkan NIS">
+     </div><button type="submit" class="btn-primary w-full py-4 rounded-xl text-white font-semibold text-lg shadow-lg"> 🚀 Mulai Ulangan </button>
+    </form>
+    <div class="mt-6 pt-6 border-t border-gray-200"><button id="admin-btn" class="btn-admin w-full py-3 rounded-xl text-white font-medium shadow-lg transition-all hover:transform hover:-translate-y-1"> 🔐 Login sebagai Admin </button>
+    </div>
+    <p id="teacher-credit" class="text-center text-gray-400 text-sm mt-6">Dibuat oleh: Guru Pengajar</p>
+   </div>
+  </div><!-- Admin Login Page -->
+  <div id="admin-login-page" class="min-h-full flex items-center justify-center p-4 relative z-10 hidden">
+   <div class="card-glass rounded-3xl p-8 md:p-12 w-full max-w-md">
+    <div class="text-center mb-8">
+     <div class="w-20 h-20 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-pink-500 to-red-500 flex items-center justify-center shadow-lg">
+      <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+      </svg>
+     </div>
+     <h2 class="text-2xl font-bold text-gray-800">Panel Admin</h2>
+     <p class="text-gray-500 mt-2">Masuk untuk melihat hasil ujian</p>
+    </div>
+    <form id="admin-login-form" class="space-y-5">
+     <div><label class="block text-sm font-medium text-gray-700 mb-2">Password Admin</label> <input type="password" id="admin-password" required class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-pink-500 focus:ring-4 focus:ring-pink-100 transition-all outline-none" placeholder="Masukkan password">
+     </div><button type="submit" class="btn-admin w-full py-4 rounded-xl text-white font-semibold text-lg shadow-lg"> 🔓 Masuk Admin </button>
+    </form><button id="back-to-login" class="w-full mt-4 py-3 rounded-xl border-2 border-gray-300 text-gray-600 font-medium hover:bg-gray-50 transition-all"> ← Kembali ke Login Siswa </button>
+    <p class="text-center text-gray-400 text-sm mt-6">Password default: admin123</p>
+   </div>
+  </div><!-- Exam Page -->
+  <div id="exam-page" class="min-h-full p-4 md:p-8 relative z-10 hidden">
+   <div class="max-w-4xl mx-auto"><!-- Header -->
+    <div class="card-glass rounded-2xl p-4 md:p-6 mb-6">
+     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div>
+       <h2 id="exam-title-header" class="text-xl font-bold text-gray-800">Ulangan Harian</h2>
+       <p class="text-gray-500">Siswa: <span id="current-student" class="font-medium text-indigo-600"></span></p>
+      </div>
+      <div class="flex items-center gap-4">
+       <div class="timer-box px-4 py-2 rounded-xl text-white font-bold">
+        ⏱️ <span id="timer">30:00</span>
+       </div>
+       <div class="bg-indigo-100 px-4 py-2 rounded-xl"><span class="text-indigo-700 font-semibold">Soal: <span id="current-question">1</span>/10</span>
+       </div>
+      </div>
+     </div><!-- Progress Bar -->
+     <div class="mt-4 bg-gray-200 rounded-full h-3 overflow-hidden">
+      <div id="progress-bar" class="progress-bar h-full rounded-full transition-all duration-500" style="width: 10%"></div>
+     </div>
+    </div><!-- Question Card -->
+    <div id="question-container" class="question-card rounded-2xl p-6 md:p-8 shadow-xl">
+     <div class="flex items-start gap-4 mb-6">
+      <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-bold text-lg flex-shrink-0"><span id="question-number">1</span>
+      </div>
+      <p id="question-text" class="text-lg md:text-xl text-gray-800 font-medium pt-2"></p>
+     </div>
+     <div id="options-container" class="space-y-3 mt-6"><!-- Options will be rendered here -->
+     </div>
+    </div><!-- Navigation -->
+    <div class="flex justify-between mt-6 gap-4"><button id="prev-btn" class="px-6 py-3 rounded-xl border-2 border-gray-300 text-gray-600 font-medium hover:bg-white transition-all disabled:opacity-50 disabled:cursor-not-allowed"> ← Sebelumnya </button> <button id="next-btn" class="btn-primary px-8 py-3 rounded-xl text-white font-semibold shadow-lg"> Selanjutnya → </button> <button id="submit-exam-btn" class="btn-admin px-8 py-3 rounded-xl text-white font-semibold shadow-lg hidden"> ✅ Selesai &amp; Kirim </button>
+    </div><!-- Question Navigator -->
+    <div class="card-glass rounded-2xl p-4 mt-6">
+     <p class="text-sm text-gray-500 mb-3">Navigasi Soal:</p>
+     <div id="question-nav" class="flex flex-wrap gap-2"><!-- Question navigation buttons -->
+     </div>
+    </div>
+   </div>
+  </div><!-- Result Page -->
+  <div id="result-page" class="min-h-full flex items-center justify-center p-4 relative z-10 hidden">
+   <div class="card-glass rounded-3xl p-8 md:p-12 w-full max-w-lg text-center">
+    <div id="result-icon" class="w-24 h-24 mx-auto mb-6 rounded-full flex items-center justify-center text-5xl pulse-animation">
+     🎉
+    </div>
+    <h2 class="text-2xl md:text-3xl font-bold text-gray-800 mb-2">Ulangan Selesai!</h2>
+    <p id="result-message" class="text-gray-500 mb-8">Terima kasih telah mengerjakan ulangan</p>
+    <div class="result-card rounded-2xl p-6 text-white mb-6">
+     <p class="text-lg opacity-90 mb-2">Nilai Kamu</p>
+     <p id="final-score" class="text-6xl font-bold">0</p>
+     <p class="text-sm opacity-75 mt-2">dari 100 poin</p>
+    </div>
+    <div class="grid grid-cols-2 gap-4 mb-8">
+     <div class="bg-green-100 rounded-xl p-4">
+      <p class="text-green-600 text-3xl font-bold" id="correct-count">0</p>
+      <p class="text-green-700 text-sm">Jawaban Benar</p>
+     </div>
+     <div class="bg-red-100 rounded-xl p-4">
+      <p class="text-red-600 text-3xl font-bold" id="wrong-count">0</p>
+      <p class="text-red-700 text-sm">Jawaban Salah</p>
+     </div>
+    </div>
+    <div id="result-status" class="mb-6 p-4 rounded-xl"><!-- Status message -->
+    </div><button id="back-home-btn" class="btn-primary w-full py-4 rounded-xl text-white font-semibold text-lg shadow-lg"> 🏠 Kembali ke Halaman Utama </button>
+   </div>
+  </div><!-- Admin Dashboard -->
+  <div id="admin-page" class="min-h-full p-4 md:p-8 relative z-10 hidden">
+   <div class="max-w-6xl mx-auto">
+    <div class="card-glass rounded-2xl p-6 mb-6">
+     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div>
+       <h2 class="text-2xl font-bold text-gray-800">📊 Dashboard Admin</h2>
+       <p class="text-gray-500">Lihat hasil ujian semua siswa</p>
+      </div>
+      <div class="flex gap-3"><button id="refresh-data-btn" class="px-4 py-2 rounded-xl bg-indigo-100 text-indigo-700 font-medium hover:bg-indigo-200 transition-all"> 🔄 Refresh </button> <button id="logout-admin-btn" class="px-4 py-2 rounded-xl bg-red-100 text-red-700 font-medium hover:bg-red-200 transition-all"> 🚪 Logout </button>
+      </div>
+     </div>
+    </div><!-- Stats Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+     <div class="card-glass rounded-xl p-4">
+      <div class="flex items-center gap-3">
+       <div class="w-12 h-12 rounded-xl bg-indigo-100 flex items-center justify-center"><span class="text-2xl">👥</span>
+       </div>
+       <div>
+        <p id="total-students" class="text-2xl font-bold text-gray-800">0</p>
+        <p class="text-gray-500 text-sm">Total Siswa</p>
+       </div>
+      </div>
+     </div>
+     <div class="card-glass rounded-xl p-4">
+      <div class="flex items-center gap-3">
+       <div class="w-12 h-12 rounded-xl bg-green-100 flex items-center justify-center"><span class="text-2xl">✅</span>
+       </div>
+       <div>
+        <p id="completed-count" class="text-2xl font-bold text-gray-800">0</p>
+        <p class="text-gray-500 text-sm">Selesai</p>
+       </div>
+      </div>
+     </div>
+     <div class="card-glass rounded-xl p-4">
+      <div class="flex items-center gap-3">
+       <div class="w-12 h-12 rounded-xl bg-yellow-100 flex items-center justify-center"><span class="text-2xl">📈</span>
+       </div>
+       <div>
+        <p id="avg-score" class="text-2xl font-bold text-gray-800">0</p>
+        <p class="text-gray-500 text-sm">Rata-rata Nilai</p>
+       </div>
+      </div>
+     </div>
+     <div class="card-glass rounded-xl p-4">
+      <div class="flex items-center gap-3">
+       <div class="w-12 h-12 rounded-xl bg-purple-100 flex items-center justify-center"><span class="text-2xl">🏆</span>
+       </div>
+       <div>
+        <p id="highest-score" class="text-2xl font-bold text-gray-800">0</p>
+        <p class="text-gray-500 text-sm">Nilai Tertinggi</p>
+       </div>
+      </div>
+     </div>
+    </div><!-- Results Table -->
+    <div class="card-glass rounded-2xl overflow-hidden">
+     <div class="overflow-x-auto">
+      <table class="w-full admin-table">
+       <thead>
+        <tr class="text-white text-left">
+         <th class="px-6 py-4 font-semibold">No</th>
+         <th class="px-6 py-4 font-semibold">Nama Siswa</th>
+         <th class="px-6 py-4 font-semibold">NIS</th>
+         <th class="px-6 py-4 font-semibold">Nilai</th>
+         <th class="px-6 py-4 font-semibold">Benar</th>
+         <th class="px-6 py-4 font-semibold">Salah</th>
+         <th class="px-6 py-4 font-semibold">Status</th>
+         <th class="px-6 py-4 font-semibold">Waktu</th>
+         <th class="px-6 py-4 font-semibold">Aksi</th>
+        </tr>
+       </thead>
+       <tbody id="results-table-body" class="divide-y divide-gray-200">
+        <tr>
+         <td colspan="9" class="px-6 py-12 text-center text-gray-400">
+          <div class="flex flex-col items-center"><span class="text-4xl mb-2">📭</span>
+           <p>Belum ada data siswa</p>
+          </div></td>
+        </tr>
+       </tbody>
+      </table>
+     </div>
+    </div>
+   </div>
+  </div><!-- Detail Modal -->
+  <div id="detail-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+   <div class="card-glass rounded-2xl p-6 md:p-8 w-full max-w-2xl max-h-[90%] overflow-y-auto">
+    <div class="flex justify-between items-start mb-6">
+     <div>
+      <h3 class="text-xl font-bold text-gray-800">📋 Detail Jawaban Siswa</h3>
+      <p id="detail-student-name" class="text-gray-500"></p>
+     </div><button id="close-modal-btn" class="w-10 h-10 rounded-xl bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition-all"> ✕ </button>
+    </div>
+    <div id="detail-content" class="space-y-4"><!-- Detail content -->
+    </div>
+   </div>
+  </div>
+  <script>
+    // ============ CONFIGURATION ============
+    const defaultConfig = {
+      exam_title: 'Ulangan Harian',
+      subject_name: 'Matematika Dasar',
+      teacher_name: 'Guru Pengajar',
+      primary_color: '#667eea',
+      secondary_color: '#764ba2',
+      background_color: '#1a1a2e',
+      text_color: '#1f2937',
+      accent_color: '#f5576c'
+    };
+
+    let config = { ...defaultConfig };
+
+    // ============ QUESTIONS DATA ============
+    const questions = [
+      {
+        id: 1,
+        text: "Berapakah hasil dari 15 + 27?",
+        options: ["40", "42", "44", "46"],
+        correct: 1
+      },
+      {
+        id: 2,
+        text: "Jika 3x = 24, maka nilai x adalah...",
+        options: ["6", "7", "8", "9"],
+        correct: 2
+      },
+      {
+        id: 3,
+        text: "Luas persegi dengan sisi 5 cm adalah...",
+        options: ["20 cm²", "25 cm²", "30 cm²", "35 cm²"],
+        correct: 1
+      },
+      {
+        id: 4,
+        text: "Hasil dari 144 ÷ 12 adalah...",
+        options: ["10", "11", "12", "13"],
+        correct: 2
+      },
+      {
+        id: 5,
+        text: "Keliling lingkaran dengan diameter 14 cm adalah... (π = 22/7)",
+        options: ["44 cm", "46 cm", "48 cm", "50 cm"],
+        correct: 0
+      },
+      {
+        id: 6,
+        text: "Bentuk sederhana dari 24/36 adalah...",
+        options: ["1/2", "2/3", "3/4", "4/5"],
+        correct: 1
+      },
+      {
+        id: 7,
+        text: "Hasil dari 5² + 3² adalah...",
+        options: ["30", "32", "34", "36"],
+        correct: 2
+      },
+      {
+        id: 8,
+        text: "Jika sebuah segitiga memiliki alas 10 cm dan tinggi 8 cm, maka luasnya adalah...",
+        options: ["35 cm²", "40 cm²", "45 cm²", "80 cm²"],
+        correct: 1
+      },
+      {
+        id: 9,
+        text: "Nilai dari 0,75 × 100 adalah...",
+        options: ["7,5", "75", "750", "0,75"],
+        correct: 1
+      },
+      {
+        id: 10,
+        text: "Rata-rata dari 10, 15, 20, 25, dan 30 adalah...",
+        options: ["18", "19", "20", "21"],
+        correct: 2
+      }
+    ];
+
+    // ============ STATE MANAGEMENT ============
+    let currentStudentData = null;
+    let studentAnswers = new Array(10).fill(-1);
+    let currentQuestionIndex = 0;
+    let timerInterval = null;
+    let timeLeft = 30 * 60; // 30 minutes
+    let examStarted = false;
+    let allStudentResults = [];
+
+    // ============ DOM ELEMENTS ============
+    const pages = {
+      login: document.getElementById('login-page'),
+      adminLogin: document.getElementById('admin-login-page'),
+      exam: document.getElementById('exam-page'),
+      result: document.getElementById('result-page'),
+      admin: document.getElementById('admin-page')
+    };
+
+    // ============ UTILITY FUNCTIONS ============
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bgColor = type === 'success' ? 'bg-green-500' : type === 'error' ? 'bg-red-500' : 'bg-indigo-500';
+      toast.className = `toast ${bgColor} text-white px-6 py-3 rounded-xl shadow-lg mb-2 font-medium`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 3000);
+    }
+
+    function showPage(pageName) {
+      Object.values(pages).forEach(page => page.classList.add('hidden'));
+      pages[pageName].classList.remove('hidden');
+    }
+
+    function formatTime(seconds) {
+      const mins = Math.floor(seconds / 60);
+      const secs = seconds % 60;
+      return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    }
+
+    // ============ TIMER FUNCTIONS ============
+    function startTimer() {
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        document.getElementById('timer').textContent = formatTime(timeLeft);
+        
+        if (timeLeft <= 300) {
+          document.querySelector('.timer-box').classList.add('pulse-animation');
+        }
+        
+        if (timeLeft <= 0) {
+          endExam('timeout');
+        }
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    // ============ EXAM FUNCTIONS ============
+    function renderQuestion() {
+      const question = questions[currentQuestionIndex];
+      document.getElementById('question-number').textContent = question.id;
+      document.getElementById('question-text').textContent = question.text;
+      document.getElementById('current-question').textContent = question.id;
+      document.getElementById('progress-bar').style.width = `${((currentQuestionIndex + 1) / 10) * 100}%`;
+      
+      const optionsContainer = document.getElementById('options-container');
+      optionsContainer.innerHTML = '';
+      
+      const optionLabels = ['A', 'B', 'C', 'D'];
+      question.options.forEach((option, index) => {
+        const isSelected = studentAnswers[currentQuestionIndex] === index;
+        const btn = document.createElement('button');
+        btn.className = `option-btn w-full text-left px-5 py-4 rounded-xl flex items-center gap-4 ${isSelected ? 'selected' : ''}`;
+        btn.innerHTML = `
+          <span class="w-10 h-10 rounded-lg ${isSelected ? 'bg-white/20' : 'bg-indigo-100'} flex items-center justify-center font-bold ${isSelected ? 'text-white' : 'text-indigo-600'}">${optionLabels[index]}</span>
+          <span class="font-medium">${option}</span>
+        `;
+        btn.onclick = () => selectAnswer(index);
+        optionsContainer.appendChild(btn);
+      });
+      
+      // Update navigation
+      document.getElementById('prev-btn').disabled = currentQuestionIndex === 0;
+      
+      if (currentQuestionIndex === 9) {
+        document.getElementById('next-btn').classList.add('hidden');
+        document.getElementById('submit-exam-btn').classList.remove('hidden');
+      } else {
+        document.getElementById('next-btn').classList.remove('hidden');
+        document.getElementById('submit-exam-btn').classList.add('hidden');
+      }
+      
+      renderQuestionNav();
+    }
+
+    function renderQuestionNav() {
+      const nav = document.getElementById('question-nav');
+      nav.innerHTML = '';
+      
+      for (let i = 0; i < 10; i++) {
+        const btn = document.createElement('button');
+        const isAnswered = studentAnswers[i] !== -1;
+        const isCurrent = i === currentQuestionIndex;
+        
+        btn.className = `w-10 h-10 rounded-lg font-semibold transition-all ${
+          isCurrent ? 'bg-gradient-to-br from-indigo-500 to-purple-600 text-white' :
+          isAnswered ? 'bg-green-500 text-white' : 'bg-gray-200 text-gray-600 hover:bg-gray-300'
+        }`;
+        btn.textContent = i + 1;
+        btn.onclick = () => goToQuestion(i);
+        nav.appendChild(btn);
+      }
+    }
+
+    function selectAnswer(index) {
+      studentAnswers[currentQuestionIndex] = index;
+      renderQuestion();
+    }
+
+    function goToQuestion(index) {
+      currentQuestionIndex = index;
+      renderQuestion();
+    }
+
+    function calculateScore() {
+      let correct = 0;
+      studentAnswers.forEach((answer, index) => {
+        if (answer === questions[index].correct) {
+          correct++;
+        }
+      });
+      return {
+        correct,
+        wrong: 10 - correct,
+        score: correct * 10 // Changed from 20 to 10 for max 100 points
+      };
+    }
+
+    async function endExam(status = 'completed') {
+      stopTimer();
+      examStarted = false;
+      
+      const result = calculateScore();
+      
+      // Update current student record
+      const updatedRecord = {
+        ...currentStudentData,
+        score: result.score,
+        correct_answers: result.correct,
+        wrong_answers: result.wrong,
+        answers: JSON.stringify(studentAnswers),
+        completed: true,
+        finished_at: new Date().toISOString(),
+        status: status
+      };
+      
+      // Show loading state
+      showPage('result');
+      document.getElementById('final-score').textContent = '...';
+      
+      // Save to database
+      if (window.dataSdk && currentStudentData.__backendId) {
+        const updateResult = await window.dataSdk.update(updatedRecord);
+        if (!updateResult.isOk) {
+          showToast('Gagal menyimpan hasil', 'error');
+        }
+      }
+      
+      // Display results
+      displayResult(result, status);
+    }
+
+    function displayResult(result, status) {
+      document.getElementById('final-score').textContent = result.score;
+      document.getElementById('correct-count').textContent = result.correct;
+      document.getElementById('wrong-count').textContent = result.wrong;
+      
+      const resultIcon = document.getElementById('result-icon');
+      const resultStatus = document.getElementById('result-status');
+      const resultMessage = document.getElementById('result-message');
+      
+      if (status === 'exited') {
+        resultIcon.textContent = '⚠️';
+        resultIcon.className = 'w-24 h-24 mx-auto mb-6 rounded-full bg-red-100 flex items-center justify-center text-5xl';
+        resultMessage.textContent = 'Ujian dihentikan karena keluar dari halaman';
+        resultStatus.innerHTML = '<p class="text-red-600 font-medium">❌ Status: Keluar dari ujian</p>';
+        resultStatus.className = 'mb-6 p-4 rounded-xl bg-red-100';
+      } else if (status === 'timeout') {
+        resultIcon.textContent = '⏰';
+        resultIcon.className = 'w-24 h-24 mx-auto mb-6 rounded-full bg-yellow-100 flex items-center justify-center text-5xl';
+        resultMessage.textContent = 'Waktu ujian telah habis';
+        resultStatus.innerHTML = '<p class="text-yellow-600 font-medium">⏱️ Status: Waktu habis</p>';
+        resultStatus.className = 'mb-6 p-4 rounded-xl bg-yellow-100';
+      } else {
+        if (result.score >= 80) {
+          resultIcon.textContent = '🏆';
+          resultIcon.className = 'w-24 h-24 mx-auto mb-6 rounded-full bg-yellow-100 flex items-center justify-center text-5xl pulse-animation';
+          resultMessage.textContent = 'Luar biasa! Kamu berhasil dengan sangat baik!';
+          resultStatus.innerHTML = '<p class="text-green-600 font-medium">✨ Status: LULUS dengan nilai sangat baik!</p>';
+          resultStatus.className = 'mb-6 p-4 rounded-xl bg-green-100';
+        } else if (result.score >= 60) {
+          resultIcon.textContent = '😊';
+          resultIcon.className = 'w-24 h-24 mx-auto mb-6 rounded-full bg-green-100 flex items-center justify-center text-5xl pulse-animation';
+          resultMessage.textContent = 'Bagus! Tetap semangat belajar!';
+          resultStatus.innerHTML = '<p class="text-green-600 font-medium">✅ Status: LULUS</p>';
+          resultStatus.className = 'mb-6 p-4 rounded-xl bg-green-100';
+        } else {
+          resultIcon.textContent = '💪';
+          resultIcon.className = 'w-24 h-24 mx-auto mb-6 rounded-full bg-orange-100 flex items-center justify-center text-5xl';
+          resultMessage.textContent = 'Tetap semangat! Terus belajar dan coba lagi!';
+          resultStatus.innerHTML = '<p class="text-orange-600 font-medium">📚 Status: Perlu belajar lagi</p>';
+          resultStatus.className = 'mb-6 p-4 rounded-xl bg-orange-100';
+        }
+      }
+    }
+
+    // ============ ADMIN FUNCTIONS ============
+    function renderAdminDashboard() {
+      const studentRecords = allStudentResults.filter(r => r.type === 'student');
+      
+      // Calculate stats
+      const totalStudents = studentRecords.length;
+      const completedStudents = studentRecords.filter(r => r.completed).length;
+      const scores = studentRecords.filter(r => r.completed).map(r => r.score);
+      const avgScore = scores.length > 0 ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 0;
+      const highestScore = scores.length > 0 ? Math.max(...scores) : 0;
+      
+      document.getElementById('total-students').textContent = totalStudents;
+      document.getElementById('completed-count').textContent = completedStudents;
+      document.getElementById('avg-score').textContent = avgScore;
+      document.getElementById('highest-score').textContent = highestScore;
+      
+      // Render table
+      const tbody = document.getElementById('results-table-body');
+      
+      if (studentRecords.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="9" class="px-6 py-12 text-center text-gray-400">
+              <div class="flex flex-col items-center">
+                <span class="text-4xl mb-2">📭</span>
+                <p>Belum ada data siswa</p>
+              </div>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+      
+      tbody.innerHTML = studentRecords.map((student, index) => {
+        const statusClass = student.status === 'completed' ? 'status-completed' :
+                          student.status === 'exited' ? 'status-exited' : 'status-ongoing';
+        const statusText = student.status === 'completed' ? 'Selesai' :
+                          student.status === 'exited' ? 'Keluar' : 'Berlangsung';
+        
+        const startTime = student.started_at ? new Date(student.started_at).toLocaleString('id-ID') : '-';
+        
+        return `
+          <tr class="bg-white hover:bg-gray-50">
+            <td class="px-6 py-4 text-gray-800">${index + 1}</td>
+            <td class="px-6 py-4 font-medium text-gray-800">${student.student_name}</td>
+            <td class="px-6 py-4 text-gray-600">${student.student_id}</td>
+            <td class="px-6 py-4">
+              <span class="font-bold ${student.score >= 60 ? 'text-green-600' : 'text-red-600'}">${student.score}</span>
+            </td>
+            <td class="px-6 py-4 text-green-600 font-medium">${student.correct_answers}</td>
+            <td class="px-6 py-4 text-red-600 font-medium">${student.wrong_answers}</td>
+            <td class="px-6 py-4">
+              <span class="status-badge ${statusClass}">${statusText}</span>
+            </td>
+            <td class="px-6 py-4 text-gray-500 text-sm">${startTime}</td>
+            <td class="px-6 py-4">
+              <button onclick="showStudentDetail('${student.__backendId}')" class="px-3 py-1 bg-indigo-100 text-indigo-700 rounded-lg text-sm font-medium hover:bg-indigo-200 transition-all">
+                👁️ Detail
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function showStudentDetail(backendId) {
+      const student = allStudentResults.find(r => r.__backendId === backendId);
+      if (!student) return;
+      
+      document.getElementById('detail-student-name').textContent = `${student.student_name} (${student.student_id})`;
+      
+      let answers = [];
+      try {
+        answers = JSON.parse(student.answers || '[]');
+      } catch (e) {
+        answers = new Array(10).fill(-1);
+      }
+      
+      const detailContent = document.getElementById('detail-content');
+      detailContent.innerHTML = `
+        <div class="grid grid-cols-2 gap-4 mb-6">
+          <div class="bg-green-100 rounded-xl p-4 text-center">
+            <p class="text-green-600 text-2xl font-bold">${student.correct_answers}</p>
+            <p class="text-green-700 text-sm">Benar</p>
+          </div>
+          <div class="bg-red-100 rounded-xl p-4 text-center">
+            <p class="text-red-600 text-2xl font-bold">${student.wrong_answers}</p>
+            <p class="text-red-700 text-sm">Salah</p>
+          </div>
+        </div>
+        <div class="bg-indigo-100 rounded-xl p-4 text-center mb-6">
+          <p class="text-indigo-600 text-3xl font-bold">${student.score}</p>
+          <p class="text-indigo-700 text-sm">Total Nilai</p>
+        </div>
+        <h4 class="font-semibold text-gray-800 mb-4">Rincian Jawaban:</h4>
+        ${questions.map((q, i) => {
+          const studentAnswer = answers[i];
+          const isCorrect = studentAnswer === q.correct;
+          const optionLabels = ['A', 'B', 'C', 'D'];
+          
+          return `
+            <div class="border-l-4 ${isCorrect ? 'border-green-500 bg-green-50' : 'border-red-500 bg-red-50'} rounded-r-xl p-4 mb-3">
+              <div class="flex justify-between items-start mb-2">
+                <p class="font-medium text-gray-800">Soal ${i + 1}: ${q.text}</p>
+                <span class="${isCorrect ? 'text-green-600' : 'text-red-600'} text-xl">${isCorrect ? '✓' : '✗'}</span>
+              </div>
+              <p class="text-sm text-gray-600">
+                Jawaban siswa: <span class="font-semibold ${isCorrect ? 'text-green-600' : 'text-red-600'}">
+                  ${studentAnswer >= 0 ? `${optionLabels[studentAnswer]}. ${q.options[studentAnswer]}` : 'Tidak dijawab'}
+                </span>
+              </p>
+              ${!isCorrect ? `<p class="text-sm text-gray-600">Jawaban benar: <span class="font-semibold text-green-600">${optionLabels[q.correct]}. ${q.options[q.correct]}</span></p>` : ''}
+            </div>
+          `;
+        }).join('')}
+      `;
+      
+      document.getElementById('detail-modal').classList.remove('hidden');
+    }
+
+    // ============ PAGE VISIBILITY HANDLER ============
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && examStarted) {
+        endExam('exited');
+      }
+    });
+
+    // ============ DATA SDK HANDLER ============
+    const dataHandler = {
+      onDataChanged(data) {
+        allStudentResults = data;
+        
+        // Update admin dashboard if visible
+        if (!pages.admin.classList.contains('hidden')) {
+          renderAdminDashboard();
+        }
+      }
+    };
+
+    // ============ ELEMENT SDK HANDLER ============
+    function onConfigChange(cfg) {
+      document.getElementById('exam-title').textContent = cfg.exam_title || defaultConfig.exam_title;
+      document.getElementById('exam-title-header').textContent = cfg.exam_title || defaultConfig.exam_title;
+      document.getElementById('subject-name').textContent = cfg.subject_name || defaultConfig.subject_name;
+      document.getElementById('teacher-credit').textContent = `Dibuat oleh: ${cfg.teacher_name || defaultConfig.teacher_name}`;
+    }
+
+    // ============ EVENT LISTENERS ============
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const name = document.getElementById('student-name').value.trim();
+      const id = document.getElementById('student-id').value.trim();
+      
+      if (!name || !id) {
+        showToast('Mohon isi semua data', 'error');
+        return;
+      }
+      
+      // Check record limit
+      if (allStudentResults.length >= 999) {
+        showToast('Batas peserta telah tercapai', 'error');
+        return;
+      }
+      
+      // Create student record
+      const studentRecord = {
+        type: 'student',
+        student_name: name,
+        student_id: id,
+        score: 0,
+        correct_answers: 0,
+        wrong_answers: 0,
+        answers: JSON.stringify([]),
+        completed: false,
+        started_at: new Date().toISOString(),
+        finished_at: '',
+        status: 'ongoing'
+      };
+      
+      // Save to database
+      if (window.dataSdk) {
+        const result = await window.dataSdk.create(studentRecord);
+        if (!result.isOk) {
+          showToast('Gagal memulai ujian', 'error');
+          return;
+        }
+        
+        // Find the created record to get __backendId
+        setTimeout(() => {
+          currentStudentData = allStudentResults.find(r => 
+            r.student_id === id && r.student_name === name && r.status === 'ongoing'
+          );
+          
+          if (!currentStudentData) {
+            currentStudentData = studentRecord;
+          }
+        }, 500);
+      }
+      
+      // Reset exam state
+      studentAnswers = new Array(10).fill(-1);
+      currentQuestionIndex = 0;
+      timeLeft = 30 * 60;
+      examStarted = true;
+      
+      // Show exam page
+      document.getElementById('current-student').textContent = name;
+      showPage('exam');
+      renderQuestion();
+      startTimer();
+      showToast('Selamat mengerjakan! 🎯', 'success');
+    });
+
+    document.getElementById('admin-btn').addEventListener('click', () => {
+      showPage('adminLogin');
+    });
+
+    document.getElementById('back-to-login').addEventListener('click', () => {
+      showPage('login');
+    });
+
+    document.getElementById('admin-login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const password = document.getElementById('admin-password').value;
+      
+      if (password === 'admin123') {
+        showPage('admin');
+        renderAdminDashboard();
+        showToast('Selamat datang, Admin! 👋', 'success');
+      } else {
+        showToast('Password salah!', 'error');
+      }
+    });
+
+    document.getElementById('prev-btn').addEventListener('click', () => {
+      if (currentQuestionIndex > 0) {
+        currentQuestionIndex--;
+        renderQuestion();
+      }
+    });
+
+    document.getElementById('next-btn').addEventListener('click', () => {
+      if (currentQuestionIndex < 9) {
+        currentQuestionIndex++;
+        renderQuestion();
+      }
+    });
+
+    document.getElementById('submit-exam-btn').addEventListener('click', () => {
+      const unanswered = studentAnswers.filter(a => a === -1).length;
+      
+      if (unanswered > 0) {
+        // Show inline confirmation instead of confirm()
+        const btn = document.getElementById('submit-exam-btn');
+        btn.innerHTML = `⚠️ ${unanswered} soal belum dijawab. Yakin kirim?`;
+        btn.className = 'bg-yellow-500 px-8 py-3 rounded-xl text-white font-semibold shadow-lg';
+        
+        setTimeout(() => {
+          btn.innerHTML = '✅ Ya, Kirim Sekarang';
+          btn.className = 'btn-admin px-8 py-3 rounded-xl text-white font-semibold shadow-lg';
+          btn.onclick = () => endExam('completed');
+        }, 100);
+        
+        return;
+      }
+      
+      endExam('completed');
+    });
+
+    document.getElementById('back-home-btn').addEventListener('click', () => {
+      document.getElementById('student-name').value = '';
+      document.getElementById('student-id').value = '';
+      showPage('login');
+    });
+
+    document.getElementById('logout-admin-btn').addEventListener('click', () => {
+      document.getElementById('admin-password').value = '';
+      showPage('login');
+      showToast('Logout berhasil', 'success');
+    });
+
+    document.getElementById('refresh-data-btn').addEventListener('click', () => {
+      renderAdminDashboard();
+      showToast('Data diperbarui', 'success');
+    });
+
+    document.getElementById('close-modal-btn').addEventListener('click', () => {
+      document.getElementById('detail-modal').classList.add('hidden');
+    });
+
+    document.getElementById('detail-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'detail-modal') {
+        document.getElementById('detail-modal').classList.add('hidden');
+      }
+    });
+
+    // ============ INITIALIZATION ============
+    async function init() {
+      // Initialize Element SDK
+      if (window.elementSdk) {
+        window.elementSdk.init({
+          defaultConfig,
+          onConfigChange: async (cfg) => {
+            config = { ...defaultConfig, ...cfg };
+            onConfigChange(config);
+          },
+          mapToCapabilities: (cfg) => ({
+            recolorables: [],
+            borderables: [],
+            fontEditable: undefined,
+            fontSizeable: undefined
+          }),
+          mapToEditPanelValues: (cfg) => new Map([
+            ['exam_title', cfg.exam_title || defaultConfig.exam_title],
+            ['subject_name', cfg.subject_name || defaultConfig.subject_name],
+            ['teacher_name', cfg.teacher_name || defaultConfig.teacher_name]
+          ])
+        });
+      }
+      
+      // Initialize Data SDK
+      if (window.dataSdk) {
+        const result = await window.dataSdk.init(dataHandler);
+        if (!result.isOk) {
+          console.error('Failed to initialize Data SDK');
+        }
+      }
+      
+      // Apply initial config
+      onConfigChange(config);
+    }
+
+    init();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9d608f980214ce25',t:'MTc3MjQ1NjE4MC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
